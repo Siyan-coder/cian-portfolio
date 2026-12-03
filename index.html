@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Personal web portfolio of Cian Marco Jeruz - Front-End Developer and BSIT Student at Bulacan State University."
+    />
+    <title>Cian Marco Jeruz | Web Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
+        }
+      }
+    </script>
+    <script src="script.js" defer></script>
+    <script type="module" src="lanyard.js"></script>
+  </head>
+  <body>
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a href="#about" class="wordmark">Cian Marco Jeruz</a>
+
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="#about" class="nav-link active" data-section="about"
+            >About</a
+          >
+          <a href="#projects" class="nav-link" data-section="projects"
+            >Projects</a
+          >
+          <a href="#skills" class="nav-link" data-section="skills">Skills</a>
+          <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+        </nav>
+
+        <div class="header-controls">
+          <button
+            id="toggle-button"
+            class="theme-btn"
+            type="button"
+            aria-label="Toggle dark mode"
+            aria-pressed="false"
+          >
+            <span class="theme-indicator" aria-hidden="true"></span>
+            <span class="theme-label" id="theme-label">Dark</span>
+          </button>
+
+          <button
+            id="menu-toggle"
+            class="menu-btn"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-menu" id="mobile-menu" hidden>
+        <nav class="container mobile-nav" aria-label="Mobile navigation">
+          <a href="#about" class="mobile-link">About</a>
+          <a href="#projects" class="mobile-link">Projects</a>
+          <a href="#skills" class="mobile-link">Skills</a>
+          <a href="#contact" class="mobile-link">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero / About -->
+      <section id="about" class="hero container">
+        <img
+          id="lanyard-fallback"
+          class="lanyard-fallback"
+          src="assets/profile.jpg"
+          alt="Cian Marco Jeruz profile photo"
+        />
+        <div class="lanyard-theme-zone" aria-hidden="true">
+          <span>DRAG THE ID CARD HERE</span>
+          <strong>Switch theme</strong>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow reveal-line" style="--d: 0ms">
+            <span>Front-End Developer</span>
+          </p>
+
+          <h1 class="hero-title">
+            <span class="line-mask"
+              ><span class="reveal-line" style="--d: 70ms"
+                >Hi, I am Cian Marco Jeruz</span
+              ></span
+            >
+            <span class="line-mask"
+              ><span class="reveal-line serif-italic" style="--d: 140ms"
+                >Bulacan State University &mdash; Main Campus.</span
+              ></span
+            >
+          </h1>
+
+          <p class="institution-line reveal-fade" style="--d: 190ms">
+            BSIT 3H-G1 Student from
+            <strong>Bulacan State University - Main Campus</strong>.
+          </p>
+
+          <p class="hero-sub reveal-fade" style="--d: 240ms">
+            I am a front-end developer who enjoys designing and building
+            user-friendly web applications. I have a strong passion for creating
+            intuitive, responsive, and visually appealing interfaces that
+            deliver an exceptional user experience.
+          </p>
+
+          <div class="hero-actions reveal-fade" style="--d: 300ms">
+            <a href="#projects" class="btn-solid">View Projects</a>
+            <a href="#contact" class="btn-outline">Get in Touch</a>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Projects — Sphere Gallery + Glass Folder Cards -->
+      <section id="projects" class="section container">
+        <div class="section-rule"></div>
+        <div class="projects-head">
+          <div class="reveal-fade">
+            <h2>Featured Projects</h2>
+            <p class="muted-paragraph">
+              A collection of systems and design work I have developed.
+            </p>
+          </div>
+
+          <div
+            class="view-switch reveal-fade"
+            role="tablist"
+            aria-label="Projects view mode"
+          >
+            <button
+              type="button"
+              class="view-tab is-active"
+              role="tab"
+              aria-selected="true"
+              data-projects-view="gallery"
+            >
+              Sphere Gallery
+            </button>
+            <button
+              type="button"
+              class="view-tab"
+              role="tab"
+              aria-selected="false"
+              data-projects-view="folders"
+            >
+              Folders
+            </button>
+          </div>
+        </div>
+
+        <div class="project-gallery sphere-gallery reveal-fade" id="project-gallery">
+          <div class="desk-dots" aria-hidden="true"></div>
+
+          <div class="sphere-hud-top">
+            <span class="sphere-badge">
+              <span class="sphere-live-dot" aria-hidden="true"></span>
+              3D Sphere Gallery
+            </span>
+
+            <div class="sphere-controls">
+              <button
+                type="button"
+                class="sphere-ctrl-btn"
+                id="sphere-prev"
+                aria-label="Previous project"
+              >
+                &larr; Prev
+              </button>
+              <button
+                type="button"
+                class="sphere-ctrl-btn"
+                id="sphere-auto-btn"
+                aria-pressed="true"
+              >
+                Auto-Glide: On
+              </button>
+              <button
+                type="button"
+                class="sphere-ctrl-btn"
+                id="sphere-next"
+                aria-label="Next project"
+              >
+                Next &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="sphere-stage"
+            id="sphere-stage"
+            tabindex="0"
+            role="region"
+            aria-label="Interactive curved 3D sphere project gallery. Drag or use arrow keys to pan."
+          >
+            <div class="sphere-cloud" id="sphere-cloud"></div>
+          </div>
+
+          <div class="sphere-hud-bottom">
+            <div class="sphere-active-info">
+              <div class="sphere-active-meta">
+                <span class="g-tag" id="sphere-active-tag">Web App</span>
+                <span class="sphere-active-counter" id="sphere-active-counter">01 / 18</span>
+              </div>
+              <h3 class="sphere-active-title" id="sphere-active-title">
+                Lupon Cooperative Survey Management System
+              </h3>
+            </div>
+
+            <div class="sphere-bottom-actions">
+              <span class="sphere-hint">Drag to orbit &middot; Click tile to inspect</span>
+              <button type="button" class="btn-outline btn-compact" id="sphere-inspect-btn">
+                Inspect Project &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="folder-desk reveal-fade" id="folder-desk" hidden>
+          <div class="desk-dots" aria-hidden="true"></div>
+          <div class="glass-folder-grid" id="glass-folder-grid"></div>
+          <p class="desk-hint">
+            Hover to lean &middot; Click to open &middot; + to add
+          </p>
+        </div>
+      </section>
+
+      <!-- Skills & Technologies -->
+      <section id="skills" class="section container">
+        <div class="section-rule"></div>
+        <div class="skills-grid-layout">
+          <div class="reveal-fade">
+            <h2>Skills &amp; Technologies</h2>
+            <p class="muted-paragraph">
+              Tools and technologies I use to craft digital experiences.
+            </p>
+          </div>
+
+          <ul class="skills-pills reveal-fade" style="--d: 80ms">
+            <li>HTML5</li>
+            <li>CSS3</li>
+            <li>JavaScript</li>
+            <li>React</li>
+            <li>Responsive Web Design</li>
+            <li>UI/UX Design</li>
+            <li>Git &amp; GitHub</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" class="section container">
+        <div class="section-rule"></div>
+        <div class="contact-grid">
+          <div class="reveal-fade">
+            <h2>Contact Me</h2>
+            <p class="lead-paragraph">
+              Feel free to reach out for collaborations or project inquiries.
+            </p>
+
+            <div class="email-row">
+              <a
+                href="mailto:ciandelacruz10@gmail.com"
+                class="email-link"
+                id="email-link"
+                >ciandelacruz10@gmail.com</a
+              >
+              <button
+                type="button"
+                class="btn-outline btn-compact"
+                id="copy-email-btn"
+              >
+                Copy
+              </button>
+            </div>
+
+            <div class="social-row">
+              <a
+                href="https://github.com/Siyan-coder"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link-pill"
+              >
+                GitHub: @Siyan-coder
+              </a>
+              <a
+                href="https://www.facebook.com/cmdcj.10"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link-pill"
+              >
+                Facebook Profile
+              </a>
+            </div>
+          </div>
+
+          <form
+            class="contact-form reveal-fade"
+            style="--d: 80ms"
+            id="contact-form"
+            novalidate
+          >
+            <div
+              id="form-status"
+              class="form-status-banner"
+              role="alert"
+              aria-live="polite"
+            ></div>
+            <input
+              type="text"
+              name="_honey"
+              tabindex="-1"
+              autocomplete="off"
+              style="display: none"
+              aria-hidden="true"
+            />
+
+            <div class="field-pair">
+              <div class="field">
+                <label for="name">Name <span class="req">*</span></label>
+                <input
+                  id="name"
+                  type="text"
+                  name="name"
+                  placeholder="Your full name"
+                  autocomplete="name"
+                  required
+                />
+                <small class="field-error" id="nameError"></small>
+              </div>
+              <div class="field">
+                <label for="email">Email <span class="req">*</span></label>
+                <input
+                  id="email"
+                  type="email"
+                  name="email"
+                  placeholder="your.email@example.com"
+                  autocomplete="email"
+                  required
+                />
+                <small class="field-error" id="emailError"></small>
+              </div>
+            </div>
+            <div class="field">
+              <label for="message">Message <span class="req">*</span></label>
+              <textarea
+                id="message"
+                name="message"
+                rows="4"
+                placeholder="Write your message here..."
+                required
+              ></textarea>
+              <small class="field-error" id="messageError"></small>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-solid" id="submit-btn">
+                Send Message
+              </button>
+              <a
+                href="mailto:ciandelacruz10@gmail.com"
+                class="direct-compose-link"
+                id="direct-compose-link"
+              >
+                Or open in email app &rarr;
+              </a>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="hwf-root" id="site-footer" aria-label="Site footer">
+      <canvas class="hwf-canvas" aria-hidden="true"></canvas>
+      <span class="hwf-sr">cian</span>
+      <div class="hwf-top">
+        <div class="hwf-brand">
+          <strong>Cian Marco Jeruz</strong>
+          <span>Front-End Developer<br />Bulacan State University · <span id="current-year">2026</span></span>
+        </div>
+        <nav class="hwf-col" aria-label="Explore">
+          <h3>Explore</h3>
+          <ul><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#skills">Skills</a></li></ul>
+        </nav>
+        <nav class="hwf-col" aria-label="Connect">
+          <h3>Connect</h3>
+          <ul><li><a href="#contact">Contact</a></li><li><a href="https://github.com/Siyan-coder" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://www.facebook.com/cmdcj.10" target="_blank" rel="noopener noreferrer">Facebook</a></li></ul>
+        </nav>
+        <nav class="hwf-col" aria-label="Get in touch">
+          <h3>Get in touch</h3>
+          <ul><li><a href="mailto:ciandelacruz10@gmail.com">Email me</a></li></ul>
+        </nav>
+      </div>
+      <div class="hwf-rule">
+        <span>&copy; <span id="footer-year">2026</span> Cian Marco Jeruz · All rights reserved.</span>
+        <button type="button" class="hwf-up" aria-label="Back to top">Back to top &uarr;</button>
+      </div>
+    </footer>
+
+    <!-- Project / File Detail Slide-Over Drawer -->
+    <div class="drawer-overlay" id="project-modal" hidden>
+      <div class="drawer-backdrop" id="modal-backdrop"></div>
+      <div
+        class="drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <div class="drawer-top">
+          <span class="card-category" id="modal-category">Category</span>
+          <button
+            type="button"
+            class="drawer-close"
+            id="modal-close"
+            aria-label="Close details"
+          >
+            Close
+          </button>
+        </div>
+        <div class="drawer-preview-wrap" id="modal-preview-wrap" hidden>
+          <img id="modal-image" src="" alt="" class="drawer-preview-img" />
+        </div>
+        <h3 class="drawer-title" id="modal-title">Project Title</h3>
+        <p class="drawer-summary" id="modal-summary"></p>
+        <div class="drawer-meta">
+          <h4>Details</h4>
+          <ul id="modal-list"></ul>
+        </div>
+        <p class="drawer-stack" id="modal-stack"></p>
+      </div>
+    </div>
+  </body>
+</html>
