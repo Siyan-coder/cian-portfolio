@@ -15,6 +15,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="profile-card.css" />
     <script type="importmap">
       {
         "imports": {
@@ -25,6 +26,7 @@
     <script src="script.js" defer></script>
     <script src="folder-bits.js" defer></script>
     <script src="tech-text.js" defer></script>
+    <script src="profile-card.js" defer></script>
     <script src="music-player.js" defer></script>
     <script type="module" src="lanyard.js"></script>
   </head>
@@ -136,6 +138,28 @@
         <div class="lanyard-theme-zone" aria-hidden="true">
           <span>DRAG THE ID CARD HERE</span>
           <strong>Switch theme</strong>
+        </div>
+        <div class="mobile-profile-card-wrap">
+          <div class="profile-card" data-profile-card aria-label="Cian Marco Jeruz profile card">
+            <div class="profile-card__body">
+              <div class="profile-card__tile">
+                <span class="profile-card__sheen"></span>
+                <span class="profile-card__holo"><span class="profile-card__holo-glow"></span><span class="profile-card__holo-shift"></span></span>
+                <img class="profile-card__photo" src="assets/profile.jpg" alt="Cian Marco Jeruz" loading="lazy" draggable="false" />
+                <span class="profile-card__scrim"></span>
+                <div class="profile-card__info"><h3 class="profile-card__name">Cian Marco Jeruz</h3><p class="profile-card__title">Front-End Developer</p></div>
+                <span class="profile-card__tile-rim"></span>
+              </div>
+              <div class="profile-card__footer">
+                <div class="profile-card__meta"><span class="profile-card__handle">@Siyan-coder</span><span class="profile-card__status">BSIT Student</span></div>
+                <a class="profile-card__contact" href="#contact" aria-label="Contact Cian Marco Jeruz">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 6.75A2.75 2.75 0 0 1 6.75 4h10.5A2.75 2.75 0 0 1 20 6.75v10.5A2.75 2.75 0 0 1 17.25 20H6.75A2.75 2.75 0 0 1 4 17.25V6.75Z" stroke="currentColor" stroke-width="1.6"/><path d="m5 6 7 6 7-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Contact
+                </a>
+              </div>
+              <span class="profile-card__glare"></span><span class="profile-card__shade"></span><span class="profile-card__rim"></span>
+            </div>
+          </div>
         </div>
         <div class="hero-copy">
           <p class="eyebrow reveal-line" style="--d: 0ms">

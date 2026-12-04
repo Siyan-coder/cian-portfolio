@@ -1327,8 +1327,7 @@ const createLanyard = (container, options = {}) => {
     };
 };
 
-try {
-  createLanyard(document.getElementById('about'), {
+const lanyardOptions = {
     frontImage: 'assets/profile.jpg',
     backImage: 'assets/profile.jpg',
     orientation: 'portrait',
@@ -1345,7 +1344,23 @@ try {
     breeze: 0.28,
     interactive: true,
     intro: true
-  });
-} catch {
-  document.body.classList.remove('lanyard-ready');
-}
+};
+
+let destroyLanyard = null;
+const syncLanyardForViewport = () => {
+  const mobile = window.matchMedia('(max-width: 680px)').matches;
+  if (mobile && destroyLanyard) {
+    destroyLanyard();
+    destroyLanyard = null;
+    document.body.classList.remove('lanyard-ready');
+  } else if (!mobile && !destroyLanyard) {
+    try {
+      destroyLanyard = createLanyard(document.getElementById('about'), lanyardOptions) || null;
+    } catch {
+      document.body.classList.remove('lanyard-ready');
+    }
+  }
+};
+
+syncLanyardForViewport();
+window.addEventListener('resize', syncLanyardForViewport, { passive: true });
