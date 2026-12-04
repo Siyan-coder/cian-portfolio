@@ -402,12 +402,12 @@ body.dark-mode .theme-indicator {
 .tech-text-overlay-mobile {
   position: absolute;
   inset: auto;
-  top: 0;
+  top: -50vh;
   right: auto;
   bottom: auto;
   left: 50%;
   width: 100vw;
-  height: 100%;
+  height: calc(100% + 100vh);
   transform: translateX(-50%);
 }
 
