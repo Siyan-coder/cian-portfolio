@@ -1348,7 +1348,7 @@ const lanyardOptions = {
 
 let destroyLanyard = null;
 const syncLanyardForViewport = () => {
-  const mobile = window.matchMedia('(max-width: 680px)').matches;
+  const mobile = window.matchMedia('(max-width: 680px), (hover: none) and (pointer: coarse)').matches;
   if (mobile && destroyLanyard) {
     destroyLanyard();
     destroyLanyard = null;

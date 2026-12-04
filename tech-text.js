@@ -68,17 +68,16 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
     const canvas = document.createElement('canvas');
     canvas.className = 'tech-text-overlay';
     canvas.setAttribute('aria-hidden', 'true');
-    Object.assign(canvas.style, {
-      position: 'fixed',
-      inset: '0',
-      width: '100vw',
-      height: '100vh',
-      zIndex: '40',
-      pointerEvents: 'none'
-    });
     hostCanvas?.setAttribute('aria-hidden', 'true');
     if (hostCanvas) hostCanvas.style.visibility = 'hidden';
-    document.body.appendChild(canvas);
+    const mobileLayout = window.matchMedia('(max-width: 680px), (hover: none) and (pointer: coarse)');
+    let localOverlay = mobileLayout.matches;
+    const mountOverlay = () => {
+      localOverlay = mobileLayout.matches;
+      canvas.classList.toggle('tech-text-overlay-mobile', localOverlay);
+      (localOverlay && container ? container : document.body).appendChild(canvas);
+    };
+    mountOverlay();
     const ctx = canvas?.getContext('2d');
     const scratch = document.createElement('canvas');
     const scratchCtx = scratch.getContext('2d');
@@ -90,6 +89,8 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
     let dpr = 1;
     let overlayLeft = 0;
     let overlayTop = 0;
+    let overlayWidth = 1;
+    let overlayHeight = 1;
     let raf = 0;
     let last = performance.now();
     let visible = false;
@@ -668,8 +669,10 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
         width = Math.max(1, container.clientWidth);
         height = Math.max(1, container.clientHeight);
         dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const pixelWidth = Math.round(window.innerWidth * dpr);
-        const pixelHeight = Math.round(window.innerHeight * dpr);
+        overlayWidth = localOverlay ? canvas.clientWidth : window.innerWidth;
+        overlayHeight = localOverlay ? canvas.clientHeight : window.innerHeight;
+        const pixelWidth = Math.round(overlayWidth * dpr);
+        const pixelHeight = Math.round(overlayHeight * dpr);
         if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
         if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       }
@@ -688,7 +691,7 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
       const progress = introOn ? clamp01((introClock - INTRO_DELAY) / Math.max(0.3, s.introDuration)) : 1;
       introducing = introOn && progress < 1;
 
-      const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside && dragging < 0;
+      const sweeping = !introducing && s.sweep && !mobileLayout.matches && !reducedMotion && !pointer.inside && dragging < 0;
       if (sweeping) clock += dt * s.speed;
       pulse += dt;
       let targetX = pointer.x;
@@ -807,9 +810,10 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const hostRect = container.getBoundingClientRect();
-      overlayLeft = hostRect.left;
-      overlayTop = hostRect.top;
-      ctx.translate(hostRect.left * dpr, hostRect.top * dpr);
+      const overlayRect = canvas.getBoundingClientRect();
+      overlayLeft = hostRect.left - overlayRect.left;
+      overlayTop = hostRect.top - overlayRect.top;
+      ctx.translate(overlayLeft * dpr, overlayTop * dpr);
       for (const glyph of glyphs) {
         const moved = Math.hypot(glyph.offset.x, glyph.offset.y);
         if (moved > 1) {
@@ -876,6 +880,13 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
       wake();
     };
 
+    const onMobileLayoutChange = () => {
+      mountOverlay();
+      sizeDirty = true;
+      wake();
+    };
+    const onScroll = () => { if (!localOverlay) wake(); };
+
     const locate = e => {
       const rect = container.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
@@ -912,7 +923,7 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
     const onUp = e => {
       if (dragging >= 0) {
         dragging = -1;
-        container.releasePointerCapture?.(e.pointerId);
+        if (container.hasPointerCapture?.(e.pointerId)) container.releasePointerCapture(e.pointerId);
         const rect = container.getBoundingClientRect();
         pointer.inside =
           e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
@@ -942,7 +953,9 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     window.addEventListener('resize', resize, { passive: true });
-    window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (mobileLayout.addEventListener) mobileLayout.addEventListener('change', onMobileLayoutChange);
+    else mobileLayout.addListener?.(onMobileLayoutChange);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       wake();
@@ -964,7 +977,9 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
       wakeRef.current = () => {};
       resizeObserver.disconnect();
       window.removeEventListener('resize', resize);
-      window.removeEventListener('scroll', wake);
+      window.removeEventListener('scroll', onScroll);
+      if (mobileLayout.removeEventListener) mobileLayout.removeEventListener('change', onMobileLayoutChange);
+      else mobileLayout.removeListener?.(onMobileLayoutChange);
       intersectionObserver.disconnect();
       themeObserver.disconnect();
       schemeQuery?.removeEventListener?.('change', wake);

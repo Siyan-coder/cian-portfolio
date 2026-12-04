@@ -137,7 +137,7 @@ body.dark-mode .profile-card {
 .profile-card__shade { background:radial-gradient(farthest-corner circle at var(--pc-light-x) var(--pc-light-y),transparent 30%,var(--pc-shade) 100%); opacity:calc(var(--pc-glare) * var(--pc-tilt)); }
 .profile-card__rim { box-shadow:inset 0 0 0 1px var(--pc-frame-edge),inset 0 1px 0 var(--pc-frame-highlight); }
 
-@media (max-width:680px) {
+@media (max-width:680px), (hover:none) and (pointer:coarse) {
   .mobile-profile-card-wrap { display:flex; justify-content:center; width:100%; margin:0 auto .25rem; }
 }
 
