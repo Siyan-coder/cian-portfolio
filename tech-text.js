@@ -691,8 +691,8 @@ const signed = value => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : 
       const progress = introOn ? clamp01((introClock - INTRO_DELAY) / Math.max(0.3, s.introDuration)) : 1;
       introducing = introOn && progress < 1;
 
-      const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside && dragging < 0;
-      if (sweeping) clock += dt * s.speed;
+      const sweeping = !introducing && s.sweep && (!reducedMotion || mobileLayout.matches) && !pointer.inside && dragging < 0;
+      if (sweeping) clock += dt * s.speed * (reducedMotion ? 0.35 : 1);
       pulse += dt;
       let targetX = pointer.x;
       let targetY = pointer.y;
