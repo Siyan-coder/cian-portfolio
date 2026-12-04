@@ -441,16 +441,31 @@ const paintStrap = (canvas, image, color) => {
     ctx.rotate(Math.PI / 2);
     ctx.drawImage(image, 0, 0, along, across);
     ctx.restore();
-    return along / across;
+  } else {
+    const textureInk = luminance(color) > 0.5 ? [0, 0, 0] : [1, 1, 1];
+    ctx.fillStyle = toCss(textureInk, 0.05);
+    for (let y = 0; y < along; y += 4) ctx.fillRect(0, y, across, 1);
+    ctx.fillStyle = toCss(textureInk, 0.2);
+    for (let y = 0; y < along; y += 14) {
+      ctx.fillRect(across * 0.075, y, 2, 8);
+      ctx.fillRect(across * 0.925 - 2, y, 2, 8);
+    }
   }
-  const ink = luminance(color) > 0.5 ? [0, 0, 0] : [1, 1, 1];
-  ctx.fillStyle = toCss(ink, 0.05);
-  for (let y = 0; y < along; y += 4) ctx.fillRect(0, y, across, 1);
-  ctx.fillStyle = toCss(ink, 0.2);
-  for (let y = 0; y < along; y += 14) {
-    ctx.fillRect(across * 0.075, y, 2, 8);
-    ctx.fillRect(across * 0.925 - 2, y, 2, 8);
-  }
+
+  const textInk = luminance(color) > 0.5 ? '#17191d' : '#f4f5f7';
+  ctx.save();
+  ctx.translate(across / 2, along / 2);
+  ctx.rotate(Math.PI / 2);
+  ctx.font = `700 ${Math.min(56, across * 0.3)}px Inter, Arial, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = luminance(color) > 0.5 ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.75)';
+  ctx.fillStyle = textInk;
+  ctx.strokeText('Pull Me!', 0, 0, along * 0.92);
+  ctx.fillText('Pull Me!', 0, 0, along * 0.92);
+  ctx.restore();
   return along / across;
 };
 
@@ -757,7 +772,8 @@ const createLanyard = (container, options = {}) => {
     const canvas = renderer.domElement;
     canvas.className = 'lanyard-canvas';
     canvas.setAttribute('aria-hidden', 'true');
-    container.appendChild(canvas);
+    canvas.style.position = 'fixed';
+    document.body.appendChild(canvas);
     document.body.classList.add('lanyard-ready');
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
@@ -1261,7 +1277,15 @@ const createLanyard = (container, options = {}) => {
     window.addEventListener('pointerup', onPointerUp, true);
     window.addEventListener('pointercancel', onPointerUp, true);
 
+    const positionCanvas = () => {
+      const containerBounds = container.getBoundingClientRect();
+      canvas.style.left = `${containerBounds.left + containerBounds.width / 2}px`;
+      canvas.style.top = `${containerBounds.top}px`;
+      canvas.style.height = `${containerBounds.height}px`;
+    };
+
     const resize = () => {
+      positionCanvas();
       const bounds = canvas.getBoundingClientRect();
       view.width = Math.max(1, bounds.width);
       view.height = Math.max(1, bounds.height);
@@ -1272,6 +1296,7 @@ const createLanyard = (container, options = {}) => {
     };
 
     window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('scroll', positionCanvas, { passive: true });
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const onVisibility = () => {
@@ -1287,6 +1312,7 @@ const createLanyard = (container, options = {}) => {
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', positionCanvas);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointerdown', onPointerDown, true);
       window.removeEventListener('pointermove', onPointerMove, true);

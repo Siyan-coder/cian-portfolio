@@ -23,6 +23,9 @@
       }
     </script>
     <script src="script.js" defer></script>
+    <script src="folder-bits.js" defer></script>
+    <script src="tech-text.js" defer></script>
+    <script src="music-player.js" defer></script>
     <script type="module" src="lanyard.js"></script>
   </head>
   <body>
@@ -39,6 +42,7 @@
           >
           <a href="#skills" class="nav-link" data-section="skills">Skills</a>
           <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+          <button class="nav-link music-nav-trigger" type="button" data-music-open aria-haspopup="dialog" aria-controls="music-player">Music <span aria-hidden="true">♫</span></button>
         </nav>
 
         <div class="header-controls">
@@ -72,9 +76,53 @@
           <a href="#projects" class="mobile-link">Projects</a>
           <a href="#skills" class="mobile-link">Skills</a>
           <a href="#contact" class="mobile-link">Contact</a>
+          <button class="mobile-link music-nav-trigger" type="button" data-music-open aria-haspopup="dialog" aria-controls="music-player">Music ♫</button>
         </nav>
       </div>
     </header>
+
+    <div class="music-backdrop" id="music-player" hidden>
+      <section class="music-window" role="dialog" aria-modal="true" aria-labelledby="music-title" tabindex="-1">
+        <div class="music-window-head">
+          <div><p class="music-kicker">PORTFOLIO RADIO</p><h2 id="music-title">Now Spinning</h2></div>
+          <button class="music-close" type="button" data-music-close aria-label="Close music player">×</button>
+        </div>
+        <div class="music-layout">
+          <div class="music-cascade" aria-label="Spotify collection">
+            <div class="music-stage" id="music-stage" aria-live="polite"></div>
+            <div class="music-controls">
+              <button type="button" data-music-prev aria-label="Previous track">←</button>
+              <span id="music-count">00 / 00</span>
+              <button type="button" data-music-next aria-label="Next track">→</button>
+            </div>
+            <div class="music-playback-options" aria-label="Collection playback options">
+              <button type="button" data-music-shuffle aria-pressed="false">Shuffle</button>
+              <button type="button" data-music-repeat aria-pressed="true">Repeat: all</button>
+            </div>
+            <p class="music-hint">Drag · use ← → keys · select a disc to play</p>
+          </div>
+          <div class="music-details">
+            <div class="music-now-label">SELECTED RECORD</div>
+            <h3 id="music-track-title">Your collection</h3>
+            <p id="music-track-note">Add Spotify tracks, albums, or playlists to start listening.</p>
+            <a class="music-source-link" id="music-source-link" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" hidden>Spotify · Open track ↗</a>
+            <div class="music-embed-wrap" id="music-embed-wrap" hidden>
+              <iframe id="music-embed" title="Spotify music player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+            <form class="music-add-form" id="music-add-form">
+              <label for="music-track-name">Add to your collection</label>
+              <input id="music-track-name" name="name" type="text" maxlength="64" placeholder="Track or playlist name" required />
+              <input id="music-track-url" name="url" type="url" placeholder="Paste a Spotify link" required />
+              <button type="submit">Add record <span aria-hidden="true">＋</span></button>
+              <p class="music-form-note" id="music-form-note">Collection is saved in this browser.</p>
+            </form>
+            <label class="music-list-label" for="music-search">Find a saved record</label>
+            <input id="music-search" class="music-search" type="search" placeholder="Search your collection" autocomplete="off" />
+            <ul class="music-list" id="music-list" aria-label="Your Spotify collection" aria-live="polite"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <main id="top">
       <!-- Hero / About -->
@@ -97,12 +145,17 @@
           <h1 class="hero-title">
             <span class="line-mask"
               ><span class="reveal-line" style="--d: 70ms"
-                >Hi, I am Cian Marco Jeruz</span
+                ><span class="sr-only">Hi, I am Cian Marco Jeruz</span><span class="tech-text" data-techtext-port="true" data-tech-text="Hi, I am Cian Marco Jeruz" aria-hidden="true"><canvas class="tech-text-canvas"></canvas></span></span
               ></span
             >
             <span class="line-mask"
               ><span class="reveal-line serif-italic" style="--d: 140ms"
-                >Bulacan State University &mdash; Main Campus.</span
+                >Bulacan State University</span
+              ></span
+            >
+            <span class="line-mask"
+              ><span class="reveal-line serif-italic" style="--d: 140ms"
+                >&mdash; Main Campus.</span
               ></span
             >
           </h1>
@@ -124,7 +177,6 @@
             <a href="#contact" class="btn-outline">Get in Touch</a>
           </div>
         </div>
-
       </section>
 
       <!-- Projects — Sphere Gallery + Glass Folder Cards -->
@@ -164,7 +216,10 @@
           </div>
         </div>
 
-        <div class="project-gallery sphere-gallery reveal-fade" id="project-gallery">
+        <div
+          class="project-gallery sphere-gallery reveal-fade"
+          id="project-gallery"
+        >
           <div class="desk-dots" aria-hidden="true"></div>
 
           <div class="sphere-hud-top">
@@ -215,7 +270,9 @@
             <div class="sphere-active-info">
               <div class="sphere-active-meta">
                 <span class="g-tag" id="sphere-active-tag">Web App</span>
-                <span class="sphere-active-counter" id="sphere-active-counter">01 / 18</span>
+                <span class="sphere-active-counter" id="sphere-active-counter"
+                  >01 / 18</span
+                >
               </div>
               <h3 class="sphere-active-title" id="sphere-active-title">
                 Lupon Cooperative Survey Management System
@@ -223,8 +280,14 @@
             </div>
 
             <div class="sphere-bottom-actions">
-              <span class="sphere-hint">Drag to orbit &middot; Click tile to inspect</span>
-              <button type="button" class="btn-outline btn-compact" id="sphere-inspect-btn">
+              <span class="sphere-hint"
+                >Drag to orbit &middot; Click tile to inspect</span
+              >
+              <button
+                type="button"
+                class="btn-outline btn-compact"
+                id="sphere-inspect-btn"
+              >
                 Inspect Project &rarr;
               </button>
             </div>
@@ -235,7 +298,7 @@
           <div class="desk-dots" aria-hidden="true"></div>
           <div class="glass-folder-grid" id="glass-folder-grid"></div>
           <p class="desk-hint">
-            Hover to lean &middot; Click to open &middot; + to add
+            Click a folder to open &middot; Click a page to inspect &middot; Drag pages out
           </p>
         </div>
       </section>
@@ -390,24 +453,56 @@
       <div class="hwf-top">
         <div class="hwf-brand">
           <strong>Cian Marco Jeruz</strong>
-          <span>Front-End Developer<br />Bulacan State University · <span id="current-year">2026</span></span>
+          <span
+            >Front-End Developer<br />Bulacan State University ·
+            <span id="current-year">2026</span></span
+          >
         </div>
         <nav class="hwf-col" aria-label="Explore">
           <h3>Explore</h3>
-          <ul><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#skills">Skills</a></li></ul>
+          <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#skills">Skills</a></li>
+          </ul>
         </nav>
         <nav class="hwf-col" aria-label="Connect">
           <h3>Connect</h3>
-          <ul><li><a href="#contact">Contact</a></li><li><a href="https://github.com/Siyan-coder" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://www.facebook.com/cmdcj.10" target="_blank" rel="noopener noreferrer">Facebook</a></li></ul>
+          <ul>
+            <li><a href="#contact">Contact</a></li>
+            <li>
+              <a
+                href="https://github.com/Siyan-coder"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://www.facebook.com/cmdcj.10"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Facebook</a
+              >
+            </li>
+          </ul>
         </nav>
         <nav class="hwf-col" aria-label="Get in touch">
           <h3>Get in touch</h3>
-          <ul><li><a href="mailto:ciandelacruz10@gmail.com">Email me</a></li></ul>
+          <ul>
+            <li><a href="mailto:ciandelacruz10@gmail.com">Email me</a></li>
+          </ul>
         </nav>
       </div>
       <div class="hwf-rule">
-        <span>&copy; <span id="footer-year">2026</span> Cian Marco Jeruz · All rights reserved.</span>
-        <button type="button" class="hwf-up" aria-label="Back to top">Back to top &uarr;</button>
+        <span
+          >&copy; <span id="footer-year">2026</span> Cian Marco Jeruz · All
+          rights reserved.</span
+        >
+        <button type="button" class="hwf-up" aria-label="Back to top">
+          Back to top &uarr;
+        </button>
       </div>
     </footer>
 

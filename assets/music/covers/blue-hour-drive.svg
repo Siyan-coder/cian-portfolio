@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="sky" y2="1"><stop stop-color="#152c50"/><stop offset=".48" stop-color="#4f83ad"/><stop offset=".78" stop-color="#f0ad7d"/><stop offset="1" stop-color="#f6d7a4"/></linearGradient>
+    <linearGradient id="road" x2="1"><stop stop-color="#17243c"/><stop offset=".5" stop-color="#374962"/><stop offset="1" stop-color="#17243c"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#sky)"/>
+  <circle cx="405" cy="260" r="95" fill="#ffe6ad" opacity=".65" filter="url(#glow)"/>
+  <circle cx="405" cy="260" r="44" fill="#ffe4b0"/>
+  <path d="M0 345q130-35 250 0t350-3v255H0z" fill="#273c54" opacity=".65"/>
+  <path d="M180 600 267 350h64L480 600z" fill="url(#road)"/>
+  <path d="m296 600 8-75h11l13 75m-18-142 4-42h8l8 42m-12-69 2-24h5l3 24" fill="#f2d690"/>
+  <path d="M0 480 238 366m362 114L362 366" stroke="#f4c78f" stroke-opacity=".55" stroke-width="3"/>
+  <text x="42" y="54" fill="#e4edf4" font-family="Arial,sans-serif" font-size="14" letter-spacing="5">CIAN JERUZ · VOL. 02</text>
+  <text x="42" y="500" fill="#fff7ed" font-family="Arial,sans-serif" font-size="39" font-weight="700" letter-spacing="2">BLUE HOUR</text>
+  <text x="42" y="548" fill="#fff7ed" font-family="Georgia,serif" font-size="46" font-style="italic">Drive</text>
+</svg>

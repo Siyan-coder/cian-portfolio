@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg" x2=".9" y2="1"><stop stop-color="#e9c9bb"/><stop offset=".5" stop-color="#b3c8c4"/><stop offset="1" stop-color="#d5bfd0"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="12"/></filter>
+    <linearGradient id="veil" y2="1"><stop stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <g filter="url(#soft)" opacity=".8"><circle cx="140" cy="210" r="115" fill="#fbdfb8"/><circle cx="405" cy="178" r="130" fill="#d9999f"/><circle cx="326" cy="386" r="155" fill="#7f9b9a"/><circle cx="95" cy="468" r="88" fill="#ede8d8"/></g>
+  <circle cx="300" cy="300" r="214" fill="url(#veil)" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M62 314q110-70 222 0t254-10" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2"/>
+  <text x="42" y="54" fill="#484b4b" font-family="Arial,sans-serif" font-size="14" letter-spacing="5">CIAN JERUZ · VOL. 03</text>
+  <text x="42" y="500" fill="#293435" font-family="Georgia,serif" font-size="61">Soft</text>
+  <text x="42" y="558" fill="#293435" font-family="Georgia,serif" font-size="61" font-style="italic">Focus</text>
+</svg>

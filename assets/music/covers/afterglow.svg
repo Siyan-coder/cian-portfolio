@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="sky" y2="1"><stop stop-color="#343454"/><stop offset=".42" stop-color="#a85468"/><stop offset=".7" stop-color="#f19a72"/><stop offset="1" stop-color="#f3c49a"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#fff2c3"/><stop offset=".72" stop-color="#ffd09d"/><stop offset="1" stop-color="#ffb17e" stop-opacity="0"/></radialGradient>
+    <linearGradient id="water" y2="1"><stop stop-color="#813d59"/><stop offset="1" stop-color="#242b46"/></linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#sky)"/>
+  <circle cx="352" cy="296" r="118" fill="url(#sun)"/>
+  <circle cx="352" cy="296" r="48" fill="#ffe6b7"/>
+  <path d="M0 358q140-12 267 0t333-2v244H0z" fill="url(#water)"/>
+  <g stroke="#ffc69c" stroke-opacity=".7" stroke-width="3"><path d="M248 390h208M222 420h260M265 450h175M200 482h305M246 516h250M150 553h350"/></g>
+  <path d="M0 380q70-28 138 0t135-2 133 0 194 0" fill="none" stroke="#fed0a7" stroke-opacity=".55" stroke-width="2"/>
+  <text x="42" y="54" fill="#f5d8d5" font-family="Arial,sans-serif" font-size="14" letter-spacing="5">CIAN JERUZ · VOL. 05</text>
+  <text x="42" y="500" fill="#fff3e6" font-family="Georgia,serif" font-size="63">After</text>
+  <text x="42" y="558" fill="#fff3e6" font-family="Georgia,serif" font-size="63" font-style="italic">glow</text>
+</svg>

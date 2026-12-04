@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#15162f"/><stop offset=".58" stop-color="#373961"/><stop offset="1" stop-color="#d18b98"/></linearGradient>
+    <radialGradient id="moon"><stop stop-color="#fff9e8"/><stop offset=".72" stop-color="#f1d9c4"/><stop offset="1" stop-color="#c99cb0"/></radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="430" cy="188" r="112" fill="#f6d8c4" opacity=".22" filter="url(#blur)"/>
+  <circle cx="430" cy="188" r="84" fill="url(#moon)"/>
+  <circle cx="459" cy="166" r="79" fill="#292b51"/>
+  <g fill="#fff4e8" opacity=".8"><circle cx="98" cy="101" r="2"/><circle cx="211" cy="74" r="2.5"/><circle cx="320" cy="129" r="1.6"/><circle cx="522" cy="331" r="2"/><circle cx="147" cy="279" r="1.7"/><circle cx="366" cy="351" r="2.2"/></g>
+  <path d="M0 412q110-68 221 1t219-6 160 5v188H0z" fill="#202342" opacity=".83"/>
+  <path d="M0 465q110-57 211 4t217-5 172 1v135H0z" fill="#191b34"/>
+  <text x="42" y="54" fill="#e9c5bd" font-family="Arial,sans-serif" font-size="14" letter-spacing="5">CIAN JERUZ · VOL. 01</text>
+  <text x="42" y="500" fill="#fff6e9" font-family="Georgia,serif" font-size="58">Paper</text>
+  <text x="42" y="558" fill="#fff6e9" font-family="Georgia,serif" font-size="58" font-style="italic">Moons</text>
+</svg>

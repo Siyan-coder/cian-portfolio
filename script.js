@@ -54,8 +54,16 @@
     const ctx = footerCanvas.getContext("2d");
     if (ctx) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const ink = [233, 228, 218];
-      const warm = [233, 118, 43];
+      function readFooterColor(property) {
+        const value = getComputedStyle(footer).getPropertyValue(property).trim();
+        const hex = value.match(/^#([\da-f]{3}|[\da-f]{6})$/i)?.[1];
+        if (hex) {
+          const expanded = hex.length === 3 ? [...hex].map((digit) => digit + digit).join("") : hex;
+          return [0, 2, 4].map((index) => parseInt(expanded.slice(index, index + 2), 16));
+        }
+        const rgb = value.match(/\d+(?:\.\d+)?/g);
+        return rgb ? rgb.slice(0, 3).map(Number) : [0, 0, 0];
+      }
       const gap = 6;
       let width = 1;
       let height = 1;
@@ -116,7 +124,9 @@
         raf = 0;
         if (!visible) return;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = "#0c0c0b";
+        const ink = readFooterColor("--hwf-ink");
+        const warm = readFooterColor("--hwf-warm");
+        ctx.fillStyle = getComputedStyle(footer).getPropertyValue("--hwf-bg").trim();
         ctx.fillRect(0, 0, width, height);
         let moving = false;
         const ringAge = now - ring.time;
@@ -196,6 +206,8 @@
       });
       const footerResizeObserver = new ResizeObserver(layoutFooter);
       footerResizeObserver.observe(footer);
+      const themeObserver = new MutationObserver(wakeFooter);
+      themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
       const footerVisibilityObserver = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         if (visible) wakeFooter();
@@ -271,7 +283,7 @@
   }
 
   /* ---------------------------------------------------------
-     5. Glass Folder Cards (Converted from TSX)
+     5. Static project folders and detail drawer
      --------------------------------------------------------- */
   const folderGrid = document.getElementById("glass-folder-grid");
   const modal = document.getElementById("project-modal");
@@ -328,406 +340,45 @@
     },
   };
 
-  const extraFilePool = [
-    { name: "Survey Schema", meta: "SQL · 18 KB", art: "aurora" },
-    { name: "Seat Map Flow", meta: "FIG · 4.2 MB", src: "assets/project2.png" },
-    { name: "Pubmat Draft", meta: "PNG · 2.8 MB", src: "assets/project3.png" },
-    { name: "BSIT Notes", meta: "MD · 6 KB" },
-  ];
-
   const foldersState = [
     {
       id: "web-systems",
       label: "Web & Systems",
-      art: "aurora",
       tone: "light",
-      seed: 3,
-      action: "add",
-      labelPlacement: "bottom-left",
-      appearDelay: 0,
-      isOpen: false,
-      isTrashed: false,
-      menuOpen: false,
       files: [
         { name: "Lupon Survey System", meta: "Web App", src: "assets/project1.jpg", projectKey: "lupon" },
         { name: "Cinephile Booking", meta: "UI/UX", src: "assets/project2.png", projectKey: "cinephile" },
         { name: "Coursework Notes", meta: "BSIT 3H-G1", art: "dusk" },
       ],
+      isOpen: false,
     },
     {
       id: "archives",
       label: "Archives",
-      art: "none",
       tone: "light",
-      action: "more",
-      labelPlacement: "top-left",
-      appearDelay: 140,
-      isOpen: false,
-      isTrashed: false,
-      menuOpen: false,
       files: [
         { name: "Lupon Cooperative", meta: "System", src: "assets/project1.jpg", projectKey: "lupon" },
         { name: "Cinephile Prototype", meta: "Booking UI", src: "assets/project2.png", projectKey: "cinephile" },
         { name: "Farewell, G2 Pubmat", meta: "Publication", src: "assets/project3.png", projectKey: "farewell" },
         { name: "BulSU Portfolio Spec", meta: "CC107 · HTML/JS" },
       ],
-      menu: [
-        { label: "Rename", action: "rename" },
-        { label: "Share…", action: "share" },
-        { label: "Move to Trash", action: "trash", danger: true },
-      ],
+      isOpen: false,
     },
     {
       id: "design-ui",
       label: "Design & UI",
       meta: "BulSU · 3H-G1",
       tone: "dark",
-      art: "ember",
-      seed: 11,
-      action: "none",
-      labelPlacement: "top-right",
-      appearDelay: 280,
-      isOpen: false,
-      isTrashed: false,
-      menuOpen: false,
       files: [
         { name: "Farewell, G2 Pubmat", meta: "Graphic Design", src: "assets/project3.png", projectKey: "farewell" },
         { name: "Cinephile Seats UI", meta: "High-Fidelity", src: "assets/project2.png", projectKey: "cinephile" },
         { name: "UI Style Guide", meta: "CSS3 · Tokens", art: "aurora" },
       ],
+      isOpen: false,
     },
   ];
 
-  function createLabelGroup(folder, alignRight) {
-    const group = document.createElement("div");
-    group.className = "gf-label-group" + (alignRight ? " align-right" : "");
-
-    const title = document.createElement("span");
-    title.className = "gf-title";
-    title.textContent = folder.label;
-
-    const meta = document.createElement("span");
-    meta.className = "gf-meta";
-    meta.textContent = folder.meta || `${folder.files.length} ${folder.files.length === 1 ? "file" : "files"}`;
-
-    group.append(title, meta);
-    return { group, title, meta };
-  }
-
-  function renderFolderSheets(folder, animateNewFirst = false) {
-    const stack = folder.els?.stack;
-    if (!stack) return;
-    stack.innerHTML = "";
-
-    const previewFiles = folder.files.slice(0, 4);
-    const count = previewFiles.length;
-
-    previewFiles.forEach((file, idx) => {
-      const sheet = document.createElement("div");
-      sheet.className = "gf-sheet" + (animateNewFirst && idx === 0 ? " is-new" : "");
-      const closedOffset = idx * 8;
-      const closedRot = (idx - (count - 1) / 2) * 2.4;
-      const openOffset = -34 - (count - 1 - idx) * 28;
-      const openRot = (idx - (count - 1) / 2) * 3.5;
-
-      sheet.style.setProperty("--sheet-y", `${closedOffset}px`);
-      sheet.style.setProperty("--sheet-rot", `${closedRot.toFixed(1)}deg`);
-      sheet.style.setProperty("--sheet-scale", `${(1 - idx * 0.03).toFixed(2)}`);
-      sheet.style.setProperty("--sheet-open-y", `${openOffset}px`);
-      sheet.style.setProperty("--sheet-open-rot", `${openRot.toFixed(1)}deg`);
-      sheet.style.setProperty("--sheet-delay", `${idx * 42}ms`);
-      sheet.style.zIndex = String(count - idx);
-
-      const head = document.createElement("div");
-      head.className = "gf-sheet-head";
-      const name = document.createElement("span");
-      name.className = "gf-sheet-name";
-      name.textContent = file.name;
-      const meta = document.createElement("span");
-      meta.className = "gf-sheet-meta";
-      meta.textContent = file.meta;
-      head.append(name, meta);
-      sheet.appendChild(head);
-
-      if (file.src) {
-        const thumb = document.createElement("div");
-        thumb.className = "gf-sheet-thumb";
-        const img = document.createElement("img");
-        img.src = file.src;
-        img.alt = file.name;
-        img.loading = "lazy";
-        thumb.appendChild(img);
-        sheet.appendChild(thumb);
-      } else if (file.art) {
-        const thumb = document.createElement("div");
-        thumb.className = `gf-sheet-thumb art-${file.art}`;
-        sheet.appendChild(thumb);
-      } else {
-        const lines = document.createElement("div");
-        lines.className = "gf-sheet-lines";
-        lines.append(document.createElement("span"), document.createElement("span"), document.createElement("span"));
-        sheet.appendChild(lines);
-      }
-
-      sheet.addEventListener("click", (e) => {
-        if (!folder.isOpen) return;
-        e.stopPropagation();
-        openDrawer(folder, file, folder.els.card);
-      });
-
-      stack.appendChild(sheet);
-    });
-  }
-
-  function syncFolderUI(folder) {
-    const els = folder.els;
-    if (!els) return;
-
-    els.card.classList.toggle("is-open", folder.isOpen);
-    els.card.classList.toggle("is-trashed", folder.isTrashed);
-    els.card.setAttribute("aria-expanded", String(folder.isOpen));
-    els.card.setAttribute("aria-label", `${folder.label} folder, ${folder.files.length} files`);
-
-    els.title.textContent = folder.label;
-    els.meta.textContent = folder.meta || `${folder.files.length} ${folder.files.length === 1 ? "file" : "files"}`;
-
-    if (els.menu) {
-      els.menu.classList.toggle("is-visible", folder.menuOpen);
-      els.menu.setAttribute("aria-hidden", String(!folder.menuOpen));
-    }
-    if (els.moreBtn) {
-      els.moreBtn.setAttribute("aria-expanded", String(folder.menuOpen));
-    }
-    if (els.trashItem) {
-      els.trashItem.textContent = folder.isTrashed ? "Restore Folder" : "Move to Trash";
-    }
-  }
-
-  function syncAllFolders() {
-    foldersState.forEach(syncFolderUI);
-  }
-
-  function createActionControl(folder) {
-    if (folder.action === "add") {
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "gf-action-btn";
-      addBtn.setAttribute("aria-label", `Add file to ${folder.label}`);
-      addBtn.textContent = "+";
-      addBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const nextIdx = (folder.seed + folder.files.length) % extraFilePool.length;
-        const template = extraFilePool[nextIdx];
-        folder.files.unshift({
-          name: `${template.name} ${folder.files.length + 1}`,
-          meta: template.meta,
-          art: template.art,
-          src: template.src,
-        });
-        folder.isOpen = true;
-        renderFolderSheets(folder, true);
-        syncFolderUI(folder);
-
-        folder.els.card.classList.remove("is-adding");
-        void folder.els.card.offsetWidth;
-        folder.els.card.classList.add("is-adding");
-        window.setTimeout(() => folder.els.card.classList.remove("is-adding"), 450);
-      });
-      return { el: addBtn };
-    }
-
-    if (folder.action === "more") {
-      const wrap = document.createElement("div");
-      wrap.className = "gf-menu-wrap";
-
-      const moreBtn = document.createElement("button");
-      moreBtn.type = "button";
-      moreBtn.className = "gf-action-btn";
-      moreBtn.setAttribute("aria-label", `More actions for ${folder.label}`);
-      moreBtn.setAttribute("aria-expanded", "false");
-      moreBtn.textContent = "···";
-      moreBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const nextOpen = !folder.menuOpen;
-        foldersState.forEach((f) => {
-          f.menuOpen = false;
-        });
-        folder.menuOpen = nextOpen;
-        syncAllFolders();
-      });
-
-      const menuEl = document.createElement("div");
-      menuEl.className = "gf-menu";
-      menuEl.setAttribute("role", "menu");
-      menuEl.setAttribute("aria-hidden", "true");
-
-      let trashItem = null;
-      (folder.menu || []).forEach((item) => {
-        const itemBtn = document.createElement("button");
-        itemBtn.type = "button";
-        itemBtn.className = "gf-menu-item" + (item.danger ? " is-danger" : "");
-        itemBtn.setAttribute("role", "menuitem");
-        itemBtn.textContent = item.label;
-        if (item.action === "trash") trashItem = itemBtn;
-
-        itemBtn.addEventListener("click", async (e) => {
-          e.stopPropagation();
-          folder.menuOpen = false;
-
-          if (item.action === "rename") {
-            const nextName = window.prompt("Rename folder:", folder.label);
-            if (nextName && nextName.trim()) {
-              folder.label = nextName.trim();
-            }
-          } else if (item.action === "share") {
-            const shareText = `${folder.label} (${folder.files.length} files)`;
-            try {
-              await navigator.clipboard.writeText(shareText);
-            } catch {
-              // ignore clipboard fallback
-            }
-            folder.meta = "Link copied";
-            window.setTimeout(() => {
-              delete folder.meta;
-              syncFolderUI(folder);
-            }, 1800);
-          } else if (item.action === "trash") {
-            folder.isTrashed = !folder.isTrashed;
-            if (folder.isTrashed) folder.isOpen = false;
-          }
-
-          syncAllFolders();
-        });
-
-        menuEl.appendChild(itemBtn);
-      });
-
-      wrap.append(moreBtn, menuEl);
-      return { el: wrap, menuEl, moreBtn, trashItem };
-    }
-
-    return null;
-  }
-
-  function initFolders() {
-    if (!folderGrid) return;
-    folderGrid.innerHTML = "";
-
-    foldersState.forEach((folder) => {
-      const card = document.createElement("div");
-      card.className =
-        `glass-folder tone-${folder.tone}` + (folder.art === "none" ? " is-plain" : "");
-      card.style.setProperty("--appear-delay", `${folder.appearDelay}ms`);
-      card.setAttribute("role", "button");
-      card.setAttribute("tabindex", "0");
-
-      window.setTimeout(() => {
-        card.classList.add("is-entered");
-      }, folder.appearDelay + 700);
-
-      const tab = document.createElement("div");
-      tab.className = "gf-tab";
-
-      const back = document.createElement("div");
-      back.className = "gf-back";
-      const backArt = document.createElement("div");
-      backArt.className = `gf-art art-${folder.art}`;
-      back.appendChild(backArt);
-
-      const stack = document.createElement("div");
-      stack.className = "gf-stack";
-
-      const front = document.createElement("div");
-      front.className = "gf-front";
-
-      const topRow = document.createElement("div");
-      topRow.className = "gf-front-top";
-
-      const bottomRow = document.createElement("div");
-      bottomRow.className = "gf-front-bottom";
-
-      const labelInfo = createLabelGroup(folder, folder.labelPlacement === "top-right");
-      const actionInfo = createActionControl(folder);
-
-      if (folder.labelPlacement === "top-left") {
-        topRow.appendChild(labelInfo.group);
-        if (actionInfo) topRow.appendChild(actionInfo.el);
-      } else if (folder.labelPlacement === "top-right") {
-        topRow.appendChild(labelInfo.group);
-        if (actionInfo) bottomRow.appendChild(actionInfo.el);
-      } else {
-        bottomRow.appendChild(labelInfo.group);
-        if (actionInfo) bottomRow.appendChild(actionInfo.el);
-      }
-
-      front.append(topRow, bottomRow);
-      card.append(tab, back, stack, front);
-
-      folder.els = {
-        card,
-        stack,
-        title: labelInfo.title,
-        meta: labelInfo.meta,
-        menu: actionInfo?.menuEl || null,
-        moreBtn: actionInfo?.moreBtn || null,
-        trashItem: actionInfo?.trashItem || null,
-      };
-
-      renderFolderSheets(folder, false);
-      syncFolderUI(folder);
-
-      if (!reducedMotion && window.matchMedia("(hover: hover)").matches) {
-        card.addEventListener("pointermove", (e) => {
-          const rect = card.getBoundingClientRect();
-          const nx = (e.clientX - rect.left) / rect.width;
-          const ny = (e.clientY - rect.top) / rect.height;
-          const leanY = ((nx - 0.5) * 14).toFixed(2);
-          const leanX = (-18 - (1 - ny) * 9).toFixed(2);
-          card.style.setProperty("--lean-y", `${leanY}deg`);
-          card.style.setProperty("--lean-x", `${leanX}deg`);
-          card.style.setProperty("--sheen-x", `${(nx * 100).toFixed(1)}%`);
-          card.style.setProperty("--sheen-y", `${(ny * 100).toFixed(1)}%`);
-        });
-
-        card.addEventListener("pointerleave", () => {
-          card.style.removeProperty("--lean-y");
-          card.style.removeProperty("--lean-x");
-        });
-      }
-
-      const toggleOpen = () => {
-        foldersState.forEach((f) => {
-          if (f.id !== folder.id) f.menuOpen = false;
-        });
-        folder.menuOpen = false;
-        folder.isOpen = !folder.isOpen;
-        syncAllFolders();
-      };
-
-      card.addEventListener("click", toggleOpen);
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          toggleOpen();
-        }
-      });
-
-      folderGrid.appendChild(card);
-    });
-  }
-
-  document.addEventListener("click", (e) => {
-    const target = e.target;
-    if (!(target instanceof Element)) return;
-    if (!target.closest(".gf-menu-wrap") && foldersState.some((f) => f.menuOpen)) {
-      foldersState.forEach((f) => {
-        f.menuOpen = false;
-      });
-      syncAllFolders();
-    }
-  });
-
-  initFolders();
+  window.portfolioFolderData = foldersState;
 
   /* Projects View Switcher (Sphere Gallery / Folders) */
   let sphereApi = null;
@@ -742,7 +393,10 @@
       });
       if (folderDesk) {
         folderDesk.hidden = mode !== "folders";
-        if (mode === "folders") folderDesk.classList.add("is-visible");
+        if (mode === "folders") {
+          folderDesk.classList.add("is-visible");
+          window.refreshPromptFolders?.();
+        }
       }
       if (projectGallery) {
         projectGallery.hidden = mode !== "gallery";
@@ -1230,6 +884,11 @@
     );
   }
 
+  document.addEventListener("portfolio-folder-open-item", (event) => {
+    const detail = event.detail;
+    if (detail?.folder && detail?.file) openDrawer(detail.folder, detail.file, detail.trigger);
+  });
+
   function closeDrawer() {
     if (!modal || modal.hidden) return;
     modal.hidden = true;
@@ -1242,13 +901,6 @@
     if (e.key === "Escape") {
       closeDrawer();
       setMenuOpen(false);
-      if (foldersState.some((f) => f.menuOpen || f.isOpen)) {
-        foldersState.forEach((f) => {
-          f.menuOpen = false;
-          f.isOpen = false;
-        });
-        syncAllFolders();
-      }
     }
   });
 
